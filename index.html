@@ -883,7 +883,7 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
     else state.seeds[current] = Math.floor(Math.random() * 1e9) + 1;                    // other sheets: same idea, new order
     save('tt-state', state);
     ink[current] = []; save('tt-ink', ink);
-    navList.querySelector('[data-n="' + current + '"] .thumb').innerHTML = sheetHTML(current);
+    var th = navList.querySelector('[data-n="' + current + '"] .thumb'); if (th) th.innerHTML = sheetHTML(current);   // number buttons have no thumbnail
     go(current); refreshStatus();
   };
   /* ---------- flash cards ---------- */
