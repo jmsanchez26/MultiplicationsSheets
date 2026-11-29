@@ -6,33 +6,27 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Times Table Sheets</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Inter:wght@500;600&family=Poppins:wght@600&family=Questrial&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap">
 <style>
 /* Layout: left sheet navigator (collapsible) + scrollable paper with a floating pen toolbar. */
 :root {
-  --bg: #e6e9ef;
-  --panel: #f6f7fa;
-  --fg: #1c2330;
-  --muted: #5d6779;
-  --line: #cfd5df;
-  --accent: #0f766e;
-  --accent-fg: #ffffff;
-  --paper: #ffffff;
+  color-scheme: light;
+  --bg: #F5F7FC;
+  --panel: #FFFFFF;
+  --fg: #1B1F3B;
+  --muted: #6B7194;
+  --line: #E3E6F2;
+  --accent: #3B6CFF;
+  --accent-fg: #FFFFFF;
+  --sun: #FFC247;
+  --ok: #1FB57C;
+  --bad: #E0455C;
+  --paper: #FFFFFF;
   --ink: #1a1a1a;
-  --font-ui: "Inter", system-ui, -apple-system, sans-serif;
-  --font-sheet: "Nunito", "Avenir Next", system-ui, sans-serif;
-  --font-num: "Questrial", "Century Gothic", "Avenir Next", Helvetica, Arial, sans-serif;
-  --font-title: "Poppins", "Century Gothic", Helvetica, Arial, sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #14171d; --panel: #1d2129; --fg: #e8ebf1; --muted: #98a2b3; --line: #313846;
-    --accent: #2dd4bf; --accent-fg: #06201d; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #14171d; --panel: #1d2129; --fg: #e8ebf1; --muted: #98a2b3; --line: #313846;
-  --accent: #2dd4bf; --accent-fg: #06201d; color-scheme: dark;
+  --font-ui: "Nunito", system-ui, -apple-system, sans-serif;
+  --font-sheet: "Nunito", system-ui, sans-serif;
+  --font-num: "Fredoka", "Nunito", system-ui, sans-serif;
+  --font-title: "Fredoka", "Nunito", system-ui, sans-serif;
 }
 [hidden] { display: none !important; }
 html, body { height: 100%; }
@@ -47,11 +41,11 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 
 /* ---------- navigator ---------- */
 .nav {
-  flex: none; width: 232px; background: var(--panel); border-right: 1px solid var(--line);
+  flex: none; width: 252px; background: var(--panel); border-right: 1px solid var(--line);
   display: flex; flex-direction: column; transition: margin-left .25s ease;
   padding-left: env(safe-area-inset-left, 0px);
 }
-.app.nav-hidden .nav { margin-left: calc(-232px - env(safe-area-inset-left, 0px)); }
+.app.nav-hidden .nav { margin-left: calc(-252px - env(safe-area-inset-left, 0px)); }
 .nav-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 14px 10px 16px; }
 .nav-head h1 { font: 800 17px var(--font-sheet); margin: 0; letter-spacing: .01em; }
 .nav-list { flex: 1; overflow-y: auto; padding: 4px 12px 16px; display: flex; flex-direction: column; gap: 10px; -webkit-overflow-scrolling: touch; }
@@ -104,6 +98,29 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 
 .app.flashmode .ws-only { display: none; }
 .app.flashmode .scroller { display: none; }
+.nav-parent { position: relative; }
+.nav-parent .chev { margin-left: auto; flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; color: var(--muted); transition: transform .2s ease; }
+.nav-parent[aria-expanded="true"] .chev { transform: rotate(90deg); }
+.nav-parent[data-active="true"] { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.nav-parent .thumb.pile { width: 76px; height: 54px; }
+.nav-parent .thumb.pile .sheet { transform: scale(.0677); }
+.nav-parent .nav-label { flex: 1; min-width: 0; }
+.nav-parent .nav-label b { font-size: 19px; line-height: 1.15; }
+.thumb.pile { overflow: visible; box-shadow: 3px 3px 0 -1px #fff, 3px 3px 0 0 var(--line), 6px 6px 0 -1px #fff, 6px 6px 0 0 var(--line); }
+.thumb.pile .in { position: absolute; inset: 0; overflow: hidden; border-radius: 3px; }
+.nav-sub { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 2px 14px; padding-left: 10px; border-left: 2px solid var(--line); }
+.nav-sub .nav-item { padding: 6px; }
+.nav-sub .thumb { width: 84px; height: 60px; }
+.nav-sub .thumb .sheet { transform: scale(.0748); }
+.sheet .tables { position: absolute; left: 58px; right: 58px; top: 48px; bottom: 44px; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(2, 1fr); column-gap: 22px; row-gap: 14px; }
+.tbl { border: 3px solid var(--c); border-radius: 14px; overflow: hidden; align-self: start; background: #fff; }
+.tbl h3 { margin: 0; padding: 5px 0 6px; text-align: center; background: var(--c); color: #fff; font: 600 25px/1.2 var(--font-title); }
+.tbl.dark h3 { color: #1a1a1a; }
+.tbl .ln:nth-child(even) { background: color-mix(in srgb, var(--c) 15%, #fff); }
+.tbl .ln { display: grid; grid-template-columns: 74px 24px 44px; justify-content: center; padding: 0; font-size: 19px; line-height: 27px; font-variant-numeric: tabular-nums; }
+.tbl .ln span:first-child { text-align: right; }
+.tbl .ln span:nth-child(2) { text-align: center; }
+.tbl .ln b { font-weight: 400; text-align: left; }
 .thumb.ft { display: grid; place-items: center; background: #fff; color: #111; }
 .thumb.ft b { font: 600 17px var(--font-title); letter-spacing: .01em; }
 .flash-view { flex: 1; min-height: 0; overflow-y: auto; display: flex; justify-content: center; padding: 76px 16px 28px; -webkit-overflow-scrolling: touch; }
@@ -134,8 +151,6 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 .fl-pad.locked canvas { pointer-events: none; }
 .fl-msg { min-height: 34px; text-align: center; font: 800 22px var(--font-sheet); }
 .fl-msg.ok { color: #15803d; } .fl-msg.bad { color: #c0182b; } .fl-msg.unk { color: #b45309; }
-:root[data-theme="dark"] .fl-msg.ok { color: #4ade80; } :root[data-theme="dark"] .fl-msg.bad { color: #f87171; } :root[data-theme="dark"] .fl-msg.unk { color: #fbbf24; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fl-msg.ok { color: #4ade80; } :root:not([data-theme="light"]) .fl-msg.bad { color: #f87171; } :root:not([data-theme="light"]) .fl-msg.unk { color: #fbbf24; } }
 .fl-ctl { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
 .fl-ctl .btn { border: 1px solid var(--line); background: var(--panel); }
 .fl-ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
@@ -209,6 +224,116 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 .prob { justify-self: center; width: 66px; align-self: start; font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums; }
 .prob .top { text-align: right; padding-right: 8px; }
 .prob .bot { display: flex; justify-content: space-between; border-bottom: 2.5px solid #000; padding: 1px 8px 0 12px; }
+/* ===== Kid theme: calm cool-white ground, one main blue, a little sunny yellow ===== */
+.app { box-sizing: border-box; padding: 16px; gap: 16px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.nav { background: var(--panel); border: 0; border-radius: 28px; box-shadow: 0 8px 30px rgba(27,31,59,.08); padding-left: 0; }
+.app.nav-hidden .nav { margin-left: -268px; }
+.nav-head { padding: 18px 12px 8px 22px; }
+.nav-head h1 { font: 600 24px var(--font-title); letter-spacing: 0; }
+#hideNav { width: 40px; min-width: 40px; height: 40px; padding: 0; border-radius: 14px; background: #F0F2F9; color: #4A5078; }
+.nav-list { padding: 4px 12px 16px; gap: 6px; }
+.nav-item { border: 0; border-radius: 18px; padding: 8px 10px; color: var(--fg); }
+.nav-item[aria-current="true"] { background: #E9EFFF; border: 0; }
+.nav-item:focus-visible { outline-offset: -2px; }
+.thumb { border: 2px solid var(--line); border-radius: 10px; box-shadow: none; }
+.nav-label b { font: 800 17px var(--font-sheet); }
+.nav-label span { font-size: 13px; font-weight: 600; color: var(--muted); }
+.inked { color: var(--accent); font-weight: 700; }
+.thumb.ft { background: var(--sun); border-color: var(--sun); color: var(--fg); }
+.thumb.ft b { font: 600 15px var(--font-title); }
+.nav-parent { padding: 4px 2px; border-radius: 14px; }
+.nav-parent[aria-current], .nav-parent[data-active="true"] { border: 0; }
+.nav-parent .nav-label b { font: 800 17px var(--font-sheet); }
+.nav-parent .nav-label span { color: var(--accent); }
+.nav-parent .thumb.pile { border: 2px solid var(--accent); box-shadow: 4px 4px 0 -1px #fff, 4px 4px 0 0 #B8C8FF; }
+.nav-group { border-radius: 22px; padding: 2px; }
+.nav-group:has(.nav-parent[aria-expanded="true"]) { background: #F0F4FF; padding: 6px 8px 12px; }
+.nav-sub { margin: 4px 0 0; padding: 0; border: 0; gap: 10px; }
+.mixpill { display: block; width: 100%; background: #FFF3D1; border: 0; border-radius: 14px; padding: 9px 14px; font: 800 16px var(--font-sheet); text-align: left; position: relative; }
+.mixpill[aria-current="true"] { background: #FFE8A3; box-shadow: inset 0 0 0 2px var(--sun); }
+.bubbles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; padding: 0 2px; }
+.nav-item.bubble { position: relative; aspect-ratio: 1; width: auto; padding: 0; border-radius: 50%; background: #fff; color: var(--fg); display: grid; place-items: center; font: 600 17px var(--font-num); }
+.nav-item.bubble[aria-current="true"] { background: var(--accent); color: #fff; box-shadow: 0 4px 10px rgba(59,108,255,.40); }
+.has-ink::after { content: ""; position: absolute; top: 2px; right: 2px; width: 9px; height: 9px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 0 2px #fff; }
+.mixpill.has-ink::after { top: 50%; right: 14px; transform: translateY(-50%); }
+
+.main { min-height: 0; }
+.toolbar { top: env(safe-area-inset-top, 0px); left: 0; right: 0; gap: 10px; }
+.group { padding: 6px; gap: 2px; background: var(--panel); border: 0; border-radius: 24px; box-shadow: 0 8px 30px rgba(27,31,59,.08); }
+.btn { min-width: 46px; height: 46px; border-radius: 16px; font: 800 16px var(--font-sheet); color: #4A5078; }
+.btn:disabled { opacity: .4; }
+.btn[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.btn.warn[data-armed="true"] { background: var(--bad); color: #fff; }
+#answers { color: var(--fg); padding: 0 14px; }
+#answers svg { stroke: #4A5078; }
+#answers[aria-pressed="true"] { color: #fff; } #answers[aria-pressed="true"] svg { stroke: #fff; }
+.title-chip { display: flex; align-items: center; height: 58px; box-sizing: border-box; padding: 0 20px; border: 0; border-radius: 22px; background: #E9EFFF; color: var(--accent); box-shadow: none; font: 600 22px var(--font-title); }
+.scroller { padding: 76px 0 24px; }
+.paper-wrap { border-radius: 18px; box-shadow: 0 12px 34px rgba(27,31,59,.12); overflow: hidden; }
+.chk { font-weight: 800; color: var(--fg); }
+
+#tmTime { font: 600 22px var(--font-title); gap: 8px; color: var(--fg); }
+#tmTime svg { stroke: #4A5078; }
+#tmTime[data-low="1"] { color: var(--bad); }
+#tmPlay { background: var(--sun); color: var(--fg); }
+.tm-pop { background: var(--panel); border: 0; border-radius: 22px; box-shadow: 0 16px 44px rgba(27,31,59,.22); }
+.tm-pop h3 { font: 800 16px var(--font-sheet); }
+.tm-custom input { border: 2px solid var(--line); background: #fff; color: var(--fg); border-radius: 12px; font: 700 17px var(--font-sheet); }
+
+.chip { border: 0; border-radius: 16px; background: #fff; box-shadow: 0 4px 14px rgba(27,31,59,.08); font: 700 19px var(--font-num); color: var(--fg); }
+.chip[aria-pressed="true"] { background: var(--accent); color: #fff; box-shadow: 0 6px 16px rgba(59,108,255,.35); }
+.tm-pop .chip { background: #F0F4FF; box-shadow: none; }
+.tm-pop .chip:active { background: var(--accent); color: #fff; }
+.primary { height: 58px; border-radius: 20px; background: var(--accent); color: #fff; font: 600 22px var(--font-title); box-shadow: 0 10px 22px rgba(59,108,255,.35); }
+.fl-screen h2 { font: 600 32px var(--font-title); }
+.fl-label { font: 800 13px var(--font-sheet); color: var(--muted); }
+.bar { height: 12px; background: var(--line); }
+.bar i { background: var(--accent); }
+#flProg { font: 800 15px var(--font-sheet); color: var(--muted); }
+.fl-top .btn, .fl-ctl .btn { background: #fff; border: 0; box-shadow: 0 6px 20px rgba(27,31,59,.08); border-radius: 18px; height: 52px; color: #4A5078; }
+.fl-ctl .btn[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.fl-stack::after { display: none; }
+.fl-stack::before { background: #E4E9FA; border: 0; box-shadow: none; border-radius: 30px; transform: rotate(-3deg) translate(-10px, 10px); }
+.fl-card { border: 0; border-radius: 30px; box-shadow: 0 18px 44px rgba(27,31,59,.14); color: var(--fg); }
+.fl-card::before { background: var(--sun); }
+.fl-card:has(.fl-pad.ok)::before { background: var(--ok); } .fl-card:has(.fl-pad.bad)::before { background: var(--bad); } .fl-card:has(.fl-pad.unk)::before { background: var(--sun); }
+.fl-card:has(.fl-pad.ok)::after { background: var(--ok); } .fl-card:has(.fl-pad.bad)::after { background: var(--bad); }
+.fl-card:has(.fl-pad.ok)::after, .fl-card:has(.fl-pad.bad)::after { width: 48px; height: 48px; font: 800 26px var(--font-ui); }
+#flQ { color: var(--fg); font: 500 66px/1.05 var(--font-title); width: 176px; }
+#flQ .b { border-bottom-width: 6px; border-bottom-color: var(--fg); }
+.fl-pad { border: 2px solid var(--line); border-radius: 18px; background: repeating-linear-gradient(to bottom, #fff 0, #fff 46px, #E8EBF5 46px, #E8EBF5 48px); }
+.fl-pad::before { color: #AEB4CB; font: 700 20px var(--font-sheet); }
+.fl-pad.ok { border-color: var(--ok); } .fl-pad.bad { border-color: var(--bad); } .fl-pad.unk { border-color: var(--sun); }
+.retry { background: var(--sun); color: var(--fg); font: 800 13px var(--font-sheet); }
+.fl-msg { width: fit-content; max-width: 100%; margin: 0 auto; padding: 8px 22px; border-radius: 999px; font: 600 22px var(--font-title); }
+.fl-msg:empty { padding: 0; }
+.fl-msg.ok { background: #DDF5EA; color: #0E6B47; } .fl-msg.bad { background: #FFE3E7; color: #A81D36; } .fl-msg.unk { background: #FFF3D1; color: #7A4E00; }
+.fl-stats { font: 700 20px var(--font-sheet); }
+
+.modal { background: rgba(27,31,59,.50); }
+.pin { background: var(--panel); border: 0; border-radius: 28px; box-shadow: 0 24px 60px rgba(0,0,0,.30); }
+.pin h2 { font: 600 24px var(--font-title); }
+.pin p { color: var(--muted); font-weight: 700; }
+.dots i { border-color: var(--muted); } .dots i.on { background: var(--fg); border-color: var(--fg); }
+.pin.bad .dots i { background: var(--bad); border-color: var(--bad); }
+.keys button { border: 0; border-radius: 18px; background: #F0F4FF; font: 600 24px var(--font-num); color: var(--fg); }
+.keys button:active { background: var(--accent); color: #fff; }
+.keys .alt { background: transparent; font: 800 14px var(--font-sheet); color: var(--muted); }
+.pin.tu h2 { font-size: 48px; }
+.pin.tu p { font-size: 20px; }
+.tu-clock { display: grid; place-items: center; width: 100px; height: 100px; margin: 0 auto 8px; border-radius: 50%; background: #FFF3D1; }
+.tu-clock span { display: grid; place-items: center; width: 70px; height: 70px; border-radius: 50%; background: var(--sun); color: var(--fg); }
+
+/* worksheet: light blue cards with a thin blue outline */
+.sheet { font-family: var(--font-num); }
+.sheet .frame { left: 28px; right: 28px; top: 28px; bottom: 18px; border: 3px solid #C9D6FF; border-radius: 22px; }
+.prob { width: 70px; font-size: 26px; font-weight: 500; }
+.prob .eq { padding: 0; }
+.prob .top { padding-right: 8px; }
+.prob .bot { margin: 0; padding: 1px 8px 3px 12px; border-bottom: 3px solid var(--fg); }
+.prob .ans { margin-top: 10px; font: 400 26px var(--font-title); color: rgba(75, 82, 120, .42); }
+.mark { background: var(--muted); font-family: var(--font-sheet); }
+.mark.ok { background: var(--ok); } .mark.bad { background: var(--bad); } .mark.blank { background: #8D93B0; } .mark.unk { background: #E0A100; color: #1B1F3B; }
 </style>
 
 </head>
@@ -272,6 +397,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 
     <div class="modal" id="timeModal" hidden>
       <div class="pin tu" role="alertdialog" aria-modal="true" aria-labelledby="tuTitle" aria-describedby="tuMsg">
+        <div class="tu-clock" aria-hidden="true"><span><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 1.5M5 4L2.5 6.5M19 4l2.5 2.5M9.5 2h5"/></svg></span></div>
         <h2 id="tuTitle">Time's up!</h2>
         <p id="tuMsg"></p>
         <button class="primary" id="tuDone">Done</button>
@@ -513,40 +639,98 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
     return out.slice(0, 50);
   }
   var parentMode = false;
+  var MIXED = 11, CHART = 12, MAXID = 12;
+  var PALETTE = ['#e53e3e', '#f56a2a', '#f4b400', '#8bc34a', '#1faa59', '#00acc1', '#1e88e5', '#5e5ce6', '#8e44ad', '#e91e8c'];   // one colour per table, 1 to 10
+  /* Mixed practice: 5 questions for each table 1-10. "Mix" swaps in questions that are not on the sheet now. */
+  function newMixedPairs(prev) {
+    var out = [];
+    for (var b = 1; b <= 10; b++) {
+      var used = {}; (prev || []).forEach(function (p) { if (p[1] === b) used[p[0]] = 1; });
+      var fresh = [], old = [];
+      for (var a = 0; a <= 10; a++) (used[a] ? old : fresh).push(a);
+      shuffle(fresh, Math.random); shuffle(old, Math.random);
+      fresh.concat(old).slice(0, 5).forEach(function (a2) { out.push([a2, b]); });
+    }
+    return shuffle(out, Math.random);
+  }
+  function problemPairs(n) {
+    if (n === MIXED) return state.mixed.pairs.map(function (p) { return { a: p[0], b: p[1] }; });
+    return problems(n).map(function (a) { return { a: a, b: n }; });
+  }
+  function chartHTML() {
+    var h = '<div class="sheet"><div class="frame"></div><div class="tables">';
+    for (var t = 1; t <= 10; t++) {
+      h += '<div class="tbl' + (t === 3 || t === 4 ? ' dark' : '') + '" style="--c:' + PALETTE[t - 1] + '"><h3>× ' + t + '</h3>';
+      for (var k = 1; k <= 10; k++) h += '<div class="ln"><span>' + t + ' × ' + k + '</span><span>=</span><b>' + (t * k) + '</b></div>';
+      h += '</div>';
+    }
+    return h + '</div></div>';
+  }
   function sheetHTML(n, showAns) {
     if (n === 0) return '<div class="sheet"></div>';
-    var ps = problems(n).map(function (a) {
-      return '<div class="prob"><div class="top">' + a + '</div><div class="bot"><span>x</span><span>' + n + '</span></div>' + (showAns ? '<div class="ans">' + (a * n) + '</div>' : '') + '</div>';
+    if (n === CHART) return chartHTML();
+    var ps = problemPairs(n).map(function (p) {
+      return '<div class="prob"><div class="eq"><div class="top">' + p.a + '</div><div class="bot"><span>x</span><span>' + p.b + '</span></div></div>' + (showAns ? '<div class="ans">' + (p.a * p.b) + '</div>' : '') + '</div>';
     }).join('');
     return '<div class="sheet"><div class="frame"></div><div class="grid">' + ps + '</div></div>';
   }
+  function sheetName(n) { return n === 0 ? 'Blank' : n === MIXED ? 'Mixed practice' : n === CHART ? 'Times tables' : '× ' + n; }
+  function sheetNote(n, has) {
+    if (n === 0) return has ? 'Has writing' : 'Free writing';
+    if (n === CHART) return has ? 'Has writing' : 'Reference';
+    if (n === MIXED) return has ? 'In progress' : 'All tables 1 to 10';
+    return has ? 'In progress' : 'Not started';
+  }
+  function hashFor(n) { return n === 0 ? '#blank' : n === MIXED ? '#mixed' : n === CHART ? '#tables' : '#times-' + n; }
 
   /* ---------- navigator ---------- */
   var state = load('tt-state', { sheet: 1, color: '#1a1a1a', finger: false, fit: 'width', navHidden: false, seeds: {} });
   if (!state.seeds) state.seeds = {};
+  if (!state.mixed || !state.mixed.pairs) state.mixed = { pairs: newMixedPairs([]) };
   var ink = load('tt-ink', {});            // { "3": [stroke, ...] }
   var strokes = [];
   var current = 1;
   state.color = '#1a1a1a';   // single black ink
 
+  function navItem(n) {
+    return '<button class="nav-item" data-n="' + n + '" aria-current="false">' +
+      '<div class="thumb">' + sheetHTML(n) + '</div>' +
+      '<div class="nav-label"><b>' + sheetName(n) + '</b><span id="st' + n + '">' + sheetNote(n, false) + '</span></div></button>';
+  }
   function buildNav() {
-    var html = '';
-    for (var n = 0; n <= COUNT; n++) {
-      html += '<button class="nav-item" data-n="' + n + '" aria-current="false">' +
-        '<div class="thumb">' + sheetHTML(n) + '</div>' +
-        '<div class="nav-label"><b>' + (n === 0 ? 'Blank' : '× ' + n) + '</b><span id="st' + n + '">' + (n === 0 ? 'Free writing' : 'Not started') + '</span></div></button>';
-    }
-    var fi = html.indexOf('</button>') + 9;
-    html = html.slice(0, fi) + '<button class="nav-item" data-n="flash" aria-current="false"><div class="thumb ft"><b>7 × 8</b></div><div class="nav-label"><b>Flash cards</b><span>Practice game</span></div></button>' + html.slice(fi);
+    var html = navItem(0);
+    html += '<button class="nav-item" data-n="flash" aria-current="false"><div class="thumb ft"><b>7 × 8</b></div><div class="nav-label"><b>Flash cards</b><span>Practice game</span></div></button>';
+    html += navItem(CHART);
+    html += '<div class="nav-group"><button class="nav-item nav-parent" id="navPractice" aria-expanded="false" aria-controls="practiceList">' +
+      '<div class="thumb pile"><div class="in">' + sheetHTML(1) + '</div></div>' +
+      '<div class="nav-label"><b>Practice sheets</b><span id="stPractice">11 sheets</span></div>' +
+      '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
+    html += '<div class="nav-sub" id="practiceList" hidden>';
+    html += '<button class="nav-item mixpill" data-n="' + MIXED + '" aria-current="false">Mixed practice</button><div class="bubbles">';
+    for (var n = 1; n <= COUNT; n++) html += '<button class="nav-item bubble" data-n="' + n + '" aria-current="false" aria-label="Times ' + n + '">' + n + '</button>';
+    html += '</div></div></div>';
     navList.innerHTML = html;
+    setPractice(!!state.practiceOpen);
     navList.addEventListener('click', function (e) {
-      var b = e.target.closest('.nav-item'); if (!b) return; if (b.dataset.n === 'flash') goFlash(); else go(+b.dataset.n);
+      var b = e.target.closest('.nav-item'); if (!b) return;
+      if (b.id === 'navPractice') { setPractice($('practiceList').hidden); return; }
+      if (b.dataset.n === 'flash') goFlash(); else go(+b.dataset.n);
     });
   }
+  function setPractice(open) {
+    $('practiceList').hidden = !open; $('navPractice').setAttribute('aria-expanded', String(open));
+    state.practiceOpen = open; save('tt-state', state);
+  }
+  function syncPractice() {      // highlight the group and name the sheet in use when it is folded away
+    var inGroup = !flashActive && current >= 1 && current !== CHART;
+    $('navPractice').dataset.active = String(inGroup);
+    $('stPractice').textContent = inGroup ? 'Now on ' + sheetName(current) : '11 sheets';
+  }
   function refreshStatus() {
-    for (var n = 0; n <= COUNT; n++) {
+    for (var n = 0; n <= MAXID; n++) {
       var s = $('st' + n), has = ink[n] && ink[n].length;
-      s.textContent = has ? (n === 0 ? 'Has writing' : 'In progress') : (n === 0 ? 'Free writing' : 'Not started');
+      if (!s) { var el = navList.querySelector('[data-n="' + n + '"]'); if (el) el.classList.toggle('has-ink', !!has); continue; }
+      s.textContent = sheetNote(n, has);
       s.className = has ? 'inked' : '';
     }
   }
@@ -572,12 +756,16 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
     current = n; state.sheet = n; save('tt-state', state);
     sheetHost.innerHTML = sheetHTML(n, parentMode);
     strokes = ink[n] || (ink[n] = []);
-    $('titleChip').textContent = n === 0 ? 'Blank' : '× ' + n;
-    Array.prototype.forEach.call(navList.children, function (el) { el.setAttribute('aria-current', String(+el.dataset.n === n)); });
-    try { history.replaceState(null, '', n === 0 ? '#blank' : '#times-' + n); } catch (e) {}
+    $('titleChip').textContent = sheetName(n);
+    Array.prototype.forEach.call(navList.querySelectorAll('.nav-item[data-n]'), function (el) { el.setAttribute('aria-current', String(+el.dataset.n === n)); });
+    syncPractice();
+    try { history.replaceState(null, '', hashFor(n)); } catch (e) {}
     layout(); scroller.scrollTop = 0; updateUndo();
-    if (n === 0 && parentMode) setParent(false);          // no answers on the blank sheet
-    $('shuffle').disabled = n === 0; $('answers').disabled = n === 0;
+    var plain = n === 0 || n === CHART;                    // blank paper and the tables chart have nothing to answer or mix
+    if (plain && parentMode) setParent(false);
+    $('shuffle').disabled = plain; $('answers').disabled = plain;
+    var mixTip = n === MIXED ? 'Bring in new questions' : 'Mix up the questions';
+    $('shuffle').title = mixTip; $('shuffle').setAttribute('aria-label', mixTip);
   }
 
   /* ---------- drawing ---------- */
@@ -691,7 +879,9 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
       return;
     }
     clearTimeout(shufTimer); b.dataset.armed = 'false'; $('shuffleLabel').textContent = 'Mix questions';
-    state.seeds[current] = Math.floor(Math.random() * 1e9) + 1; save('tt-state', state);
+    if (current === MIXED) state.mixed = { pairs: newMixedPairs(state.mixed.pairs) };      // brand new questions, none repeated from this sheet
+    else state.seeds[current] = Math.floor(Math.random() * 1e9) + 1;                    // other sheets: same idea, new order
+    save('tt-state', state);
     ink[current] = []; save('tt-ink', ink);
     navList.querySelector('[data-n="' + current + '"] .thumb').innerHTML = sheetHTML(current);
     go(current); refreshStatus();
@@ -889,7 +1079,8 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
     if (parentMode) setParent(false);
     flashActive = true; app.classList.add('flashmode'); $('flash').hidden = false;
     $('titleChip').textContent = 'Flash cards';
-    Array.prototype.forEach.call(navList.children, function (el) { el.setAttribute('aria-current', String(el.dataset.n === 'flash')); });
+    Array.prototype.forEach.call(navList.querySelectorAll('.nav-item[data-n]'), function (el) { el.setAttribute('aria-current', String(el.dataset.n === 'flash')); });
+    syncPractice();
     try { history.replaceState(null, '', '#flash'); } catch (e) {}
     $('flFinger').setAttribute('aria-pressed', String(state.finger));
     if (game) { flScreen(game.queue.length || fPhase === 'feedback' ? 'flPlay' : 'flDone'); sizeFlash(); }
@@ -937,7 +1128,7 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
   function tmFinish() {
     tmStop(); tm.left = 0; drawTimer(); beep();
     var mins = Math.round(tm.total / 60);
-    $('tuMsg').textContent = 'Your ' + mins + (mins === 1 ? ' minute' : ' minutes') + ' are finished. Put your pencil down.';
+    $('tuMsg').textContent = 'Your ' + mins + (mins === 1 ? ' minute is' : ' minutes are') + ' finished. Put your pencil down.';
     $('timeModal').hidden = false; $('tuDone').focus();
   }
   function tmDone() { $('timeModal').hidden = true; tmReset(); $('tmPlay').focus(); }
@@ -1040,7 +1231,7 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
         var raw = by[i + 1] || '', digits = raw.replace(/[^0-9]/g, '');
         if (raw === '') return 'blank';
         if (digits === '') return 'unk';
-        return digits === String(a * n) ? 'ok' : 'bad';
+        return digits === String(a) ? 'ok' : 'bad';
       });
     });
   }
@@ -1061,7 +1252,7 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
         var d = g.getImageData(0, 0, c.width, c.height).data, mask = new Uint8Array(c.width * c.height), i;
         for (i = 0; i < mask.length; i++) mask[i] = d[i * 4 + 3] > 110 ? 1 : 0;
         var cells = DigitRec.readCells(mask, c.width, c.height, { k: k, GL: GL, GT: GT, cw: GW / COLS, ch: GH / ROWS, cols: COLS, rows: ROWS, minY: 32 });
-        resolve(cells.map(function (cl, j) { return DigitRec.judge(cl, probs[j] * n).cls; }));
+        resolve(cells.map(function (cl, j) { return DigitRec.judge(cl, probs[j]).cls; }));
       }, 30);
     });
   }
@@ -1088,7 +1279,7 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
     if (checking) return;
     if (!strokes.some(function (st) { return st.tool === 'pen'; })) { $('checkMsg').textContent = 'No writing on this sheet yet.'; return; }
     checking = true; $('check').disabled = true; $('checkLabel').textContent = 'Checking…'; $('checkMsg').textContent = '';
-    var n = current, probs = problems(n), how = 'read on this device', run;
+    var n = current, probs = problemPairs(n).map(function (p) { return p.a * p.b; }), how = 'read on this device', run;
     if (sampleFn) {
       run = claudeResults(n, probs).then(function (r) { how = 'read by Claude'; return r; }, function (e) {
         if (e && e.code === 'cancelled') throw e;
@@ -1121,6 +1312,8 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
   window.addEventListener('orientationchange', function () { setTimeout(layout, 250); });
   function hashSheet() {
     if (location.hash === '#blank') return 0;
+    if (location.hash === '#mixed') return MIXED;
+    if (location.hash === '#tables') return CHART;
     if (location.hash === '#flash') return 'flash';
     var m = /^#times-(\d+)$/.exec(location.hash); return m && +m[1] >= 1 && +m[1] <= COUNT ? +m[1] : null;
   }
@@ -1131,7 +1324,7 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
   $('finger').setAttribute('aria-pressed', String(state.finger));
   canvas.className = state.finger ? 'finger' : '';
   var hs = hashSheet(), start = hs !== null ? hs : state.sheet;
-  if (start !== 'flash' && !(start >= 0 && start <= COUNT)) start = 1;
+  if (start !== 'flash' && !(start >= 0 && start <= MAXID)) start = 1;
   setNav(!!state.navHidden);
   if (start === 'flash') { go(1); goFlash(); } else go(start);
 })();
