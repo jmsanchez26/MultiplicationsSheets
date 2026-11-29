@@ -123,7 +123,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 .tbl .ln b { font-weight: 400; text-align: left; }
 .thumb.ft { display: grid; place-items: center; background: #fff; color: #111; }
 .thumb.ft b { font: 600 17px var(--font-title); letter-spacing: .01em; }
-.flash-view { flex: 1; min-height: 0; overflow-y: auto; display: flex; justify-content: center; padding: 76px 16px 28px; -webkit-overflow-scrolling: touch; }
+.flash-view { flex: 1; min-height: 0; overflow-y: auto; display: flex; justify-content: center; padding: calc(env(safe-area-inset-top, 0px) + var(--tb-h, 58px) + 14px) 16px 28px; -webkit-overflow-scrolling: touch; }
 .fl-inner { width: min(760px, 100%); display: flex; flex-direction: column; }
 .fl-screen { display: flex; flex-direction: column; gap: 14px; }
 .fl-screen h2 { margin: 0; font: 800 28px var(--font-sheet); }
@@ -268,7 +268,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 #answers svg { stroke: #4A5078; }
 #answers[aria-pressed="true"] { color: #fff; } #answers[aria-pressed="true"] svg { stroke: #fff; }
 .title-chip { display: flex; align-items: center; height: 58px; box-sizing: border-box; padding: 0 20px; border: 0; border-radius: 22px; background: #E9EFFF; color: var(--accent); box-shadow: none; font: 600 22px var(--font-title); }
-.scroller { padding: 76px 0 24px; }
+.scroller { padding: calc(env(safe-area-inset-top, 0px) + var(--tb-h, 58px) + 14px) 0 24px; }
 .paper-wrap { border-radius: 18px; box-shadow: 0 12px 34px rgba(27,31,59,.12); overflow: hidden; }
 .chk { font-weight: 800; color: var(--fg); }
 
@@ -334,6 +334,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 .prob .ans { margin-top: 10px; font: 400 26px var(--font-title); color: rgba(204, 66, 82, .82); }
 .mark { background: var(--muted); font-family: var(--font-sheet); }
 .mark.ok { background: var(--ok); } .mark.bad { background: var(--bad); } .mark.blank { background: #8D93B0; } .mark.unk { background: #E0A100; color: #1B1F3B; }
+.app.chartmode .toolbar .ws-only, .app.chartmode .title-chip { display: none; }
 </style>
 
 </head>
@@ -810,7 +811,7 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
   var scale = 1, dpr = 1;
   function layout() {
     if (flashActive) return;
-    var availW = scroller.clientWidth - 24, availH = scroller.clientHeight - 76 - 24;
+    var topPad = parseFloat(getComputedStyle(scroller).paddingTop) || 0, availW = scroller.clientWidth - 24, availH = scroller.clientHeight - topPad - 24;
     var s = state.fit === 'page' ? Math.min(availW / W, availH / H) : availW / W;
     scale = Math.max(.3, Math.min(s, 2));
     dpr = Math.min(window.devicePixelRatio || 1, 3);
@@ -832,6 +833,7 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
     syncPractice();
     try { history.replaceState(null, '', hashFor(n)); } catch (e) {}
     layout(); scroller.scrollTop = 0; updateUndo();
+    app.classList.toggle('chartmode', n === CHART);          // the chart is just for looking at: no toolbar
     var plain = n === 0 || n === CHART;                    // blank paper and the tables chart have nothing to answer or mix
     if (plain && parentMode) setParent(false);
     $('shuffle').disabled = plain; $('answers').disabled = plain;
@@ -1152,6 +1154,7 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
   }
   function goFlash() {
     if (parentMode) setParent(false);
+    app.classList.remove('chartmode');
     flashActive = true; app.classList.add('flashmode'); $('flash').hidden = false;
     $('titleChip').textContent = 'Flash cards';
     Array.prototype.forEach.call(navList.querySelectorAll('.nav-item[data-n]'), function (el) { el.setAttribute('aria-current', String(el.dataset.n === 'flash')); });
@@ -1386,7 +1389,10 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
   }
   $('hideNav').onclick = function () { setNav(true); };
   $('showNav').onclick = function () { setNav(false); };
-  window.addEventListener('resize', layout);
+  var tbEl = $('toolbar');
+  function syncToolbar() { document.documentElement.style.setProperty('--tb-h', tbEl.offsetHeight + 'px'); layout(); }
+  if (window.ResizeObserver) new ResizeObserver(syncToolbar).observe(tbEl);
+  window.addEventListener('resize', function () { syncToolbar(); });
   window.addEventListener('orientationchange', function () { setTimeout(layout, 250); });
   function hashSheet() {
     if (location.hash === '#blank') return 0;
