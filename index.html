@@ -650,8 +650,22 @@ var DigitRec = (function () {
     }
     return o;
   }
+  function affine(x, m11, m12, m21, m22) {                       // sample the digit through a small stretch / slant
+    var o = new Float32Array(784), y, z;
+    for (y = 0; y < 28; y++) for (z = 0; z < 28; z++) {
+      var sx = m11 * (z - 13.5) + m12 * (y - 13.5) + 13.5, sy = m21 * (z - 13.5) + m22 * (y - 13.5) + 13.5;
+      var x0 = Math.floor(sx), y0 = Math.floor(sy), fx = sx - x0, fy = sy - y0, v = 0;
+      for (var dy = 0; dy < 2; dy++) for (var dx = 0; dx < 2; dx++) {
+        var px = x0 + dx, py = y0 + dy;
+        if (px >= 0 && py >= 0 && px < 28 && py < 28) v += x[py * 28 + px] * (dx ? fx : 1 - fx) * (dy ? fy : 1 - fy);
+      }
+      o[y * 28 + z] = v;
+    }
+    return o;
+  }
   function predictTTA(x) {
-    var d = dilate(x), vs = [x, d, rotate(x, 10), rotate(x, -10), rotate(d, 8), rotate(d, -8)], out = new Float32Array(10), i, j;
+    var d = dilate(x), vs = [x, d, rotate(x, 10), rotate(x, -10), rotate(d, 8), rotate(d, -8),
+      affine(x, 1.12, 0, 0, 1.12), affine(x, 0.9, 0, 0, 0.9), affine(x, 1, 0.22, 0, 1), affine(x, 1, -0.22, 0, 1), affine(d, 1.1, 0, 0, 0.92)], out = new Float32Array(10), i, j;
     vs.forEach(function (v) { var p = predict(v); for (j = 0; j < 10; j++) out[j] += p[j] / vs.length; });
     return out;
   }
@@ -675,16 +689,45 @@ var DigitRec = (function () {
       for (y = gr.miny; y <= gr.maxy; y++) for (x = minx; x <= maxx; x++) if (inG[cc.labels[y * w + x]]) { any = true; if (y < miny) miny = y; if (y > maxy) maxy = y; }
       return any ? { ids: gr.ids, minx: minx, maxx: maxx, miny: miny, maxy: maxy } : null;
     }
-    function splitWide(gr) {                                   // two digits glued together: cut at the thinnest column near the middle
-      var inG = {}; gr.ids.forEach(function (id) { inG[id] = 1; });
-      var wd = gr.maxx - gr.minx + 1, lo = gr.minx + Math.floor(wd * 0.3), hi = gr.minx + Math.ceil(wd * 0.7), best = -1, bc = 1e9, x, y;
-      for (x = lo; x <= hi; x++) {
-        var cnt = 0; for (y = gr.miny; y <= gr.maxy; y++) if (inG[cc.labels[y * w + x]]) cnt++;
-        cnt += Math.abs(x - (gr.minx + wd / 2)) * 0.05;
-        if (cnt < bc) { bc = cnt; best = x; }
+    function pieceProbs(gr, box) {
+      gr.ids.forEach(function (id) { ids[id] = 1; });
+      var p = predict(normalize(cc.labels, w, ids, box));
+      gr.ids.forEach(function (id) { ids[id] = 0; });
+      return p;
+    }
+    function scoredSplit(gr, m, exp) {                          // exp = the digits this group should read as
+      var wd = gr.maxx - gr.minx + 1, span = wd * 0.22, best = null, bs = -1, x1, x2;
+      function cands(i) { var t = gr.minx + wd * i / m, out = [], x; for (x = Math.floor(t - span); x <= Math.ceil(t + span); x += (m === 2 ? 2 : 3)) if (x > gr.minx + 3 && x < gr.maxx - 3) out.push(x); return out; }
+      if (m === 2) {
+        cands(1).forEach(function (c) {
+          var L = bboxOf(gr, gr.minx, c), R = bboxOf(gr, c + 1, gr.maxx); if (!L || !R) return;
+          var sc = pieceProbs(gr, L)[+exp[0]] * pieceProbs(gr, R)[+exp[1]];
+          if (sc > bs) { bs = sc; best = [L, R]; }
+        });
+      } else if (m === 3) {
+        cands(1).forEach(function (c1) { cands(2).forEach(function (c2) {
+          if (c2 <= c1 + 4) return;
+          var A = bboxOf(gr, gr.minx, c1), B = bboxOf(gr, c1 + 1, c2), C = bboxOf(gr, c2 + 1, gr.maxx); if (!A || !B || !C) return;
+          var sc = pieceProbs(gr, A)[+exp[0]] * pieceProbs(gr, B)[+exp[1]] * pieceProbs(gr, C)[+exp[2]];
+          if (sc > bs) { bs = sc; best = [A, B, C]; }
+        }); });
       }
-      var a = bboxOf(gr, gr.minx, best), b = bboxOf(gr, best + 1, gr.maxx);
-      return a && b ? [a, b] : null;
+      return bs > 0.30 ? best : null;
+    }
+    function splitInto(gr, m) {                                // cut one group into m digits, at the thinnest columns near the even positions
+      var inG = {}; gr.ids.forEach(function (id) { inG[id] = 1; });
+      var wd = gr.maxx - gr.minx + 1, cnt = [], x, y, i;
+      for (x = gr.minx; x <= gr.maxx; x++) { var cn = 0; for (y = gr.miny; y <= gr.maxy; y++) if (inG[cc.labels[y * w + x]]) cn++; cnt[x - gr.minx] = cn; }
+      var cuts = [], prev = gr.minx;
+      for (i = 1; i < m; i++) {
+        var target = gr.minx + wd * i / m, lo = Math.max(prev + 3, Math.floor(target - wd * 0.2 / m * 2)), hi = Math.min(gr.maxx - 3, Math.ceil(target + wd * 0.2 / m * 2)), best = -1, bc = 1e9;
+        for (x = lo; x <= hi; x++) { var sc = cnt[x - gr.minx] + Math.abs(x - target) * 0.08; if (sc < bc) { bc = sc; best = x; } }
+        if (best < 0) return null;
+        cuts.push(best); prev = best;
+      }
+      var bounds = [gr.minx].concat(cuts.map(function (c) { return c + 1; })), ends = cuts.concat([gr.maxx]), out = [];
+      for (i = 0; i < m; i++) { var piece = bboxOf(gr, bounds[i], ends[i]); if (!piece) return null; out.push(piece); }
+      return out;
     }
     return cells.map(function (list, ci) {
       if (!list.length) return { digits: [] };
@@ -708,12 +751,15 @@ var DigitRec = (function () {
           var A = groups[bi], B = groups.splice(bi + 1, 1)[0];
           A.ids = A.ids.concat(B.ids); A.maxx = Math.max(A.maxx, B.maxx); A.minx = Math.min(A.minx, B.minx); A.miny = Math.min(A.miny, B.miny); A.maxy = Math.max(A.maxy, B.maxy);
         }
-        while (groups.length < want) {                         // digits that touch: split the widest one
+        if (groups.length < want) {                            // digits that touch or sit too close: cut the widest group into the missing digits
           var wi = -1, wr = 0, j2;
           for (j2 = 0; j2 < groups.length; j2++) { var ratio = (groups[j2].maxx - groups[j2].minx + 1) / (groups[j2].maxy - groups[j2].miny + 1); if (ratio > wr) { wr = ratio; wi = j2; } }
-          if (wi < 0 || wr < 0.85) break;
-          var parts = splitWide(groups[wi]); if (!parts) break;
-          groups.splice(wi, 1, parts[0], parts[1]);
+          var mm = want - groups.length + 1;
+          if (wi >= 0 && wr >= 0.26 * mm) {
+            var ex = g.exps && g.exps[ci], parts = (ex && ex.length === mm && groups.length === 1 && (mm === 2 || mm === 3)) ? scoredSplit(groups[wi], mm, ex) : null;
+            if (!parts) parts = splitInto(groups[wi], mm);
+            if (parts) groups.splice.apply(groups, [wi, 1].concat(parts));
+          }
         }
       }
       return {
@@ -741,7 +787,7 @@ var DigitRec = (function () {
       var ex = +e[i], pe = x.probs[ex], best = 0, j, rank = 0;
       for (j = 1; j < 10; j++) if (x.probs[j] > x.probs[best]) best = j;
       for (j = 0; j < 10; j++) if (x.probs[j] > pe) rank++;
-      var plausible = pe >= 0.20 || (rank <= 1 && pe >= 0.10) || (rank <= 2 && pe >= 0.10 && look(best, ex));
+      var plausible = pe >= 0.13 || (rank <= 1 && pe >= 0.06) || (rank <= 2 && pe >= 0.06 && look(best, ex));
       if (!plausible) allOk = false;
       if (best !== ex && (look(best, ex) ? (x.probs[best] >= 0.985 && pe < 0.01) : (x.probs[best] >= 0.92 && pe < 0.03))) confidentWrong = true;   // look-alike pairs need a much surer reading before they count as wrong
     });
@@ -751,6 +797,7 @@ var DigitRec = (function () {
   return { predict: predict, readCells: readCells, judge: judge };
 })();
 if (typeof module !== 'undefined') module.exports = DigitRec;
+
 
 </script>
 <script>
@@ -1128,7 +1175,7 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
     });
     var d = g.getImageData(0, 0, c.width, c.height).data, mask = new Uint8Array(c.width * c.height), i;
     for (i = 0; i < mask.length; i++) mask[i] = d[i * 4 + 3] > 110 ? 1 : 0;
-    var cells = DigitRec.readCells(mask, c.width, c.height, { k: k, GL: 0, GT: 0, cw: LW, ch: LH, cols: 1, rows: 1, minY: 0, lens: [String(expected).length] });
+    var cells = DigitRec.readCells(mask, c.width, c.height, { k: k, GL: 0, GT: 0, cw: LW, ch: LH, cols: 1, rows: 1, minY: 0, lens: [String(expected).length], exps: [String(expected)] });
     return DigitRec.judge(cells[0], expected);
   }
   $('flNext').onclick = function () {
@@ -1368,7 +1415,7 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
       var d = g.getImageData(0, 0, c.width, c.height).data, mask = new Uint8Array(c.width * c.height), i;
       for (i = 0; i < mask.length; i++) mask[i] = d[i * 4 + 3] > 110 ? 1 : 0;
       var lens = sk.vals.map(function (v, ix) { return sk.given[ix] ? 0 : String(v).length; });
-      var cells = DigitRec.readCells(mask, c.width, c.height, { k: k, GL: SK.P, GT: SK.P, cw: SK.cw + SK.G, ch: SK.ch + SK.G, cols: SK.COLS, rows: SK.ROWS, minY: 0, lens: lens });
+      var cells = DigitRec.readCells(mask, c.width, c.height, { k: k, GL: SK.P, GT: SK.P, cw: SK.cw + SK.G, ch: SK.ch + SK.G, cols: SK.COLS, rows: SK.ROWS, minY: 0, lens: lens, exps: sk.vals.map(function (v, ix) { return sk.given[ix] ? '' : String(v); }) });
       var els = $('skGrid').children, right = 0, blanks = 0, unsure = 0, empty = 0;
       sk.vals.forEach(function (v, ix) {
         if (sk.given[ix]) return;
@@ -1587,7 +1634,7 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
       setTimeout(function () {          // let the "Checking" label paint before the heavy work
         var d = g.getImageData(0, 0, c.width, c.height).data, mask = new Uint8Array(c.width * c.height), i;
         for (i = 0; i < mask.length; i++) mask[i] = d[i * 4 + 3] > 110 ? 1 : 0;
-        var cells = DigitRec.readCells(mask, c.width, c.height, { k: k, GL: GL, GT: GT, cw: GW / COLS, ch: GH / ROWS, cols: COLS, rows: ROWS, minY: 32, lens: probs.map(function (e) { return String(e).length; }) });
+        var cells = DigitRec.readCells(mask, c.width, c.height, { k: k, GL: GL, GT: GT, cw: GW / COLS, ch: GH / ROWS, cols: COLS, rows: ROWS, minY: 32, lens: probs.map(function (e) { return String(e).length; }), exps: probs.map(String) });
         resolve(cells.map(function (cl, j) { return DigitRec.judge(cl, probs[j]).cls; }));
       }, 30);
     });
