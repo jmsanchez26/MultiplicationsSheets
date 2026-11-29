@@ -99,9 +99,48 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 #ink { position: absolute; left: 0; top: 0; touch-action: pan-x pan-y pinch-zoom; }
 #ink.finger { touch-action: none; }
 
+.app.flash .ws-only { display: none; }
+.app.flash .scroller { display: none; }
+.thumb.ft { display: grid; place-items: center; background: #fff; color: #111; }
+.thumb.ft b { font: 600 17px var(--font-title); letter-spacing: .01em; }
+.flash { flex: 1; min-height: 0; overflow-y: auto; display: flex; justify-content: center; padding: 76px 16px 28px; -webkit-overflow-scrolling: touch; }
+.fl-inner { width: min(760px, 100%); display: flex; flex-direction: column; }
+.fl-screen { display: flex; flex-direction: column; gap: 14px; }
+.fl-screen h2 { margin: 0; font: 800 28px var(--font-sheet); }
+.fl-screen p { margin: 0; color: var(--muted); }
+.fl-label { font: 600 13px var(--font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-width: 56px; height: 50px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); font: 700 20px var(--font-ui); }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.chip.small { height: 38px; min-width: 0; font-size: 14px; font-weight: 600; }
+.primary { height: 54px; padding: 0 28px; border: 0; border-radius: 14px; background: var(--accent); color: var(--accent-fg); font: 800 19px var(--font-sheet); align-self: flex-start; }
+.primary:disabled { opacity: .45; }
+.fl-note { min-height: 22px; }
+.fl-top { display: flex; align-items: center; gap: 12px; }
+.bar { flex: 1; height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s ease; }
+#flProg { font: 600 14px var(--font-ui); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fl-q { display: flex; align-items: center; justify-content: center; gap: 16px; min-height: 120px; }
+#flQ { font: 600 clamp(56px, 11vw, 104px)/1 var(--font-title); font-variant-numeric: tabular-nums; }
+.retry { font: 700 13px var(--font-ui); letter-spacing: .04em; text-transform: uppercase; background: #b45309; color: #fff; border-radius: 999px; padding: 6px 12px; }
+.fl-pad { position: relative; align-self: center; width: min(640px, 100%); aspect-ratio: 600 / 240; background: #fff; border: 3px solid var(--line); border-radius: 16px; box-shadow: 0 4px 18px rgba(0,0,0,.16); }
+.fl-pad::before { content: "Write your answer here"; position: absolute; inset: 0; display: grid; place-items: center; color: #b3b9c4; font: 600 22px var(--font-sheet); pointer-events: none; }
+.fl-pad.inked::before { display: none; }
+.fl-pad.ok { border-color: #15803d; } .fl-pad.bad { border-color: #c0182b; } .fl-pad.unk { border-color: #b45309; }
+.fl-pad canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; border-radius: 13px; }
+.fl-pad.locked canvas { pointer-events: none; }
+.fl-msg { min-height: 34px; text-align: center; font: 800 22px var(--font-sheet); }
+.fl-msg.ok { color: #15803d; } .fl-msg.bad { color: #c0182b; } .fl-msg.unk { color: #b45309; }
+:root[data-theme="dark"] .fl-msg.ok { color: #4ade80; } :root[data-theme="dark"] .fl-msg.bad { color: #f87171; } :root[data-theme="dark"] .fl-msg.unk { color: #fbbf24; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fl-msg.ok { color: #4ade80; } :root:not([data-theme="light"]) .fl-msg.bad { color: #f87171; } :root:not([data-theme="light"]) .fl-msg.unk { color: #fbbf24; } }
+.fl-ctl { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+.fl-ctl .btn { border: 1px solid var(--line); background: var(--panel); }
+.fl-ctl .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+.fl-stats { display: grid; gap: 8px; font: 600 20px var(--font-ui); font-variant-numeric: tabular-nums; }
+.fl-stats b { font-weight: 800; }
 /* ---------- worksheet (always white paper, A4 landscape at 96 dpi, modeled on the Super Teacher "Basic Multiplication" sheet) ---------- */
 .sheet { width: 1123px; height: 794px; background: #fff; color: #000; box-sizing: border-box; padding: 30px 44px 0; font-family: var(--font-num); position: relative; }
-.prob .ans { text-align: right; padding-right: 8px; margin-top: 10px; color: rgba(110, 118, 132, .38); font: 600 34px var(--font-title); line-height: 1; }
+.prob .ans { text-align: right; padding-right: 8px; margin-top: 10px; color: rgba(110, 118, 132, .38); font: 600 26px var(--font-title); line-height: 1; }
 .prob { position: relative; }
 .mark { position: absolute; left: -16px; top: 0; width: 26px; height: 26px; border-radius: 50%; color: #fff; font: 700 17px/26px var(--font-ui); text-align: center; pointer-events: none; }
 .mark.ok { background: #15803d; } .mark.bad { background: #c0182b; } .mark.blank { background: #7b8494; } .mark.unk { background: #b45309; }
@@ -123,9 +162,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 .keys button:active { background: var(--accent); color: var(--accent-fg); }
 .keys .alt { font-size: 14px; background: transparent; border-color: transparent; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .pin.bad .dots { animation: none; } }
-.sheet .frame { position: absolute; left: 30px; right: 30px; top: 30px; bottom: 30px; border: 2.5px solid #9a9a9a; border-radius: 3px; }
-.sheet .grid { position: absolute; left: 56px; right: 56px; top: 62px; bottom: 56px; display: grid; grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(5, 1fr); }
-.prob { justify-self: center; width: 80px; align-self: start; font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
+.sheet .frame { position: absolute; left: 30px; right: 30px; top: 30px; bottom: 20px; border: 2.5px solid #9a9a9a; border-radius: 3px; }
+.sheet .grid { position: absolute; left: 56px; right: 56px; top: 40px; height: 640px; display: grid; grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(5, 128px); }
+.prob { justify-self: center; width: 66px; align-self: start; font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums; }
 .prob .top { text-align: right; padding-right: 8px; }
 .prob .bot { display: flex; justify-content: space-between; border-bottom: 2.5px solid #000; padding: 1px 8px 0 12px; }
 </style>
@@ -150,15 +189,15 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
           <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/><path d="M19 5v14"/></svg>
         </button>
       </div>
-      <div class="group" role="group" aria-label="Parent">
+      <div class="group ws-only" role="group" aria-label="Parent">
         <button class="btn" id="answers" aria-pressed="false" aria-label="Parent answers"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><span id="answersLabel">Answers</span></button>
       </div>
-      <div class="group" id="checkGroup" role="group" aria-label="Check work" hidden>
+      <div class="group ws-only" id="checkGroup" role="group" aria-label="Check work" hidden>
         <button class="btn" id="check" aria-label="Check the handwritten answers"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><span id="checkLabel">Check work</span></button>
         <span class="chk" id="checkMsg" role="status" aria-live="polite"></span>
       </div>
       <div class="title-chip" id="titleChip">× 1</div>
-      <div class="group" role="group" aria-label="Drawing tools">
+      <div class="group ws-only" role="group" aria-label="Drawing tools">
         <button class="btn" id="toolPen" aria-pressed="true" aria-label="Pen">
           <svg viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"/><path d="M14 7l3 3"/></svg>Pen
         </button>
@@ -166,14 +205,14 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
           <svg viewBox="0 0 24 24"><path d="M20 20H9L4 15a2 2 0 010-3l8-8a2 2 0 013 0l5 5a2 2 0 010 3l-7 8"/><path d="M7 11l6 6"/></svg>Erase
         </button>
       </div>
-      <div class="group lock-off-g" role="group" aria-label="Mix">
+      <div class="group ws-only" role="group" aria-label="Mix">
         <button class="btn warn" id="shuffle" aria-label="Mix up the questions"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span id="shuffleLabel">Mix questions</span></button>
       </div>
-      <div class="group" role="group" aria-label="Edit">
+      <div class="group ws-only" role="group" aria-label="Edit">
         <button class="btn" id="undo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Undo</button>
         <button class="btn warn" id="clear" aria-label="Clear this sheet"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span id="clearLabel">Clear</span></button>
       </div>
-      <div class="group" role="group" aria-label="View">
+      <div class="group ws-only" role="group" aria-label="View">
         <button class="btn" id="fit" aria-label="Toggle fit page or fit width"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="fitLabel">Fit width</span></button>
         <button class="btn" id="finger" aria-pressed="false" aria-label="Allow finger drawing">Finger draws</button>
       </div>
@@ -192,6 +231,40 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
         </div>
       </div>
     </div>
+
+    <section class="flash" id="flash" hidden aria-label="Flash cards">
+      <div class="fl-inner">
+        <div class="fl-screen" id="flSetup">
+          <h2>Flash cards</h2>
+          <p>Choose the times tables to practice. Write each answer, tap Next, and any you miss come back until you get them right.</p>
+          <div class="fl-label" id="flTablesLabel">Times tables</div>
+          <div class="chips" id="flTables" role="group" aria-labelledby="flTablesLabel"></div>
+          <div class="chips"><button class="chip small" id="flAll">Select all</button><button class="chip small" id="flNone">Clear</button></div>
+          <div class="fl-label" id="flCountLabel">Number of cards</div>
+          <div class="chips" id="flCount" role="group" aria-labelledby="flCountLabel"></div>
+          <button class="primary" id="flStart">Start</button>
+          <p class="fl-note" id="flSetupMsg" role="status"></p>
+        </div>
+        <div class="fl-screen" id="flPlay" hidden>
+          <div class="fl-top"><div class="bar"><i id="flBar"></i></div><span id="flProg"></span><button class="btn" id="flQuit">End game</button></div>
+          <div class="fl-q"><span class="retry" id="flRetry" hidden>Try again</span><div id="flQ"></div></div>
+          <div class="fl-pad" id="flPad"><canvas id="flCanvas"></canvas></div>
+          <div class="fl-msg" id="flMsg" role="status" aria-live="polite"></div>
+          <div class="fl-ctl">
+            <button class="btn" id="flUndo">Undo</button>
+            <button class="btn" id="flClear">Clear</button>
+            <button class="btn" id="flFinger" aria-pressed="false">Finger draws</button>
+            <button class="btn" id="flShow" hidden>Show answer</button>
+            <button class="primary" id="flNext">Next</button>
+          </div>
+        </div>
+        <div class="fl-screen" id="flDone" hidden>
+          <h2>All done!</h2>
+          <div class="fl-stats" id="flStats"></div>
+          <div class="fl-ctl" style="justify-content:flex-start"><button class="primary" id="flAgain">Play again</button><button class="btn" id="flChange" style="border:1px solid var(--line);background:var(--panel)">Change tables</button></div>
+        </div>
+      </div>
+    </section>
 
     <div class="scroller" id="scroller">
       <div class="stage" id="stage">
@@ -398,9 +471,11 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
         '<div class="thumb">' + sheetHTML(n) + '</div>' +
         '<div class="nav-label"><b>' + (n === 0 ? 'Blank' : '× ' + n) + '</b><span id="st' + n + '">' + (n === 0 ? 'Free writing' : 'Not started') + '</span></div></button>';
     }
+    var fi = html.indexOf('</button>') + 9;
+    html = html.slice(0, fi) + '<button class="nav-item" data-n="flash" aria-current="false"><div class="thumb ft"><b>7 × 8</b></div><div class="nav-label"><b>Flash cards</b><span>Practice game</span></div></button>' + html.slice(fi);
     navList.innerHTML = html;
     navList.addEventListener('click', function (e) {
-      var b = e.target.closest('.nav-item'); if (b) go(+b.dataset.n);
+      var b = e.target.closest('.nav-item'); if (!b) return; if (b.dataset.n === 'flash') goFlash(); else go(+b.dataset.n);
     });
   }
   function refreshStatus() {
@@ -414,6 +489,7 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
   /* ---------- sheet display and scaling ---------- */
   var scale = 1, dpr = 1;
   function layout() {
+    if (flashActive) return;
     var availW = scroller.clientWidth - 24, availH = scroller.clientHeight - 76 - 24;
     var s = state.fit === 'page' ? Math.min(availW / W, availH / H) : availW / W;
     scale = Math.max(.3, Math.min(s, 2));
@@ -427,6 +503,7 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
     $('fitLabel').textContent = state.fit === 'page' ? 'Fit page' : 'Fit width';
   }
   function go(n) {
+    leaveFlash();
     current = n; state.sheet = n; save('tt-state', state);
     sheetHost.innerHTML = sheetHTML(n, parentMode);
     strokes = ink[n] || (ink[n] = []);
@@ -551,9 +628,204 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
     clearTimeout(shufTimer); b.dataset.armed = 'false'; $('shuffleLabel').textContent = 'Mix questions';
     state.seeds[current] = Math.floor(Math.random() * 1e9) + 1; save('tt-state', state);
     ink[current] = []; save('tt-ink', ink);
-    navList.children[current].querySelector('.thumb').innerHTML = sheetHTML(current);
+    navList.querySelector('[data-n="' + current + '"] .thumb').innerHTML = sheetHTML(current);
     go(current); refreshStatus();
   };
+  /* ---------- flash cards ---------- */
+  var flashActive = false, LW = 600, LH = 240;
+  if (!state.flash || !state.flash.tables) state.flash = { tables: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], count: 10 };
+  var fcanvas = $('flCanvas'), fctx = fcanvas.getContext('2d'), fPad = $('flPad');
+  var game = null, fStrokes = [], fDraw = null, fPhase = 'answer', fScale = 1, fDpr = 1;
+
+  function flScreen(name) {
+    ['flSetup', 'flPlay', 'flDone'].forEach(function (id) { $(id).hidden = id !== name; });
+  }
+  function renderSetup() {
+    var t = $('flTables'); t.innerHTML = '';
+    for (var n = 1; n <= 10; n++) {
+      var b = document.createElement('button'); b.className = 'chip'; b.textContent = '× ' + n; b.dataset.t = n;
+      b.setAttribute('aria-pressed', String(state.flash.tables.indexOf(n) >= 0)); t.appendChild(b);
+    }
+    var c = $('flCount'); c.innerHTML = '';
+    [10, 20, 30].forEach(function (k) {
+      var b = document.createElement('button'); b.className = 'chip'; b.textContent = k; b.dataset.c = k;
+      b.setAttribute('aria-pressed', String(state.flash.count === k)); c.appendChild(b);
+    });
+    $('flStart').disabled = !state.flash.tables.length;
+    $('flSetupMsg').textContent = state.flash.tables.length ? '' : 'Pick at least one times table.';
+  }
+  $('flTables').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var n = +b.dataset.t, i = state.flash.tables.indexOf(n);
+    if (i >= 0) state.flash.tables.splice(i, 1); else state.flash.tables.push(n);
+    state.flash.tables.sort(function (a, b2) { return a - b2; }); save('tt-state', state); renderSetup();
+  });
+  $('flCount').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    state.flash.count = +b.dataset.c; save('tt-state', state); renderSetup();
+  });
+  $('flAll').onclick = function () { state.flash.tables = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; save('tt-state', state); renderSetup(); };
+  $('flNone').onclick = function () { state.flash.tables = []; save('tt-state', state); renderSetup(); };
+
+  function buildDeck() {
+    var pool = [];
+    state.flash.tables.forEach(function (t) { for (var b = 0; b <= 10; b++) pool.push(Math.random() < .5 ? { a: t, b: b } : { a: b, b: t }); });
+    for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = pool[i]; pool[i] = pool[j]; pool[j] = x; }
+    return pool.slice(0, state.flash.count).map(function (c) { c.ans = c.a * c.b; c.tries = 0; return c; });
+  }
+  function startGame() {
+    var deck = buildDeck();
+    game = { queue: deck.slice(), total: deck.length, mastered: 0, attempts: 0, firstTry: 0 };
+    flScreen('flPlay'); sizeFlash(); showCard();
+  }
+  function showCard() {
+    var card = game.queue[0];
+    fStrokes = []; fPhase = 'answer'; fDraw = null;
+    $('flQ').textContent = card.a + ' × ' + card.b + ' = ?';
+    $('flRetry').hidden = card.tries === 0;
+    fPad.className = 'fl-pad'; $('flMsg').className = 'fl-msg'; $('flMsg').textContent = '';
+    $('flShow').hidden = true; $('flNext').textContent = 'Next'; $('flNext').disabled = false;
+    $('flBar').style.width = (game.mastered / game.total * 100) + '%';
+    $('flProg').textContent = game.mastered + ' of ' + game.total + ' learned';
+    fRedraw(); updateFlUndo();
+  }
+  function msg(cls, text) { var m = $('flMsg'); m.className = 'fl-msg ' + cls; m.textContent = text; fPad.className = 'fl-pad' + (fStrokes.length ? ' inked' : '') + ' ' + cls + (cls !== 'unk' ? ' locked' : ''); }
+  function finishRound(correct, card, how) {
+    card.tries++; game.attempts++;
+    game.queue.shift();
+    if (correct) { game.mastered++; if (card.tries === 1) game.firstTry++; }
+    else game.queue.push(card);
+    fPhase = 'feedback';
+    $('flBar').style.width = (game.mastered / game.total * 100) + '%';
+    $('flProg').textContent = game.mastered + ' of ' + game.total + ' learned';
+    $('flShow').hidden = true; $('flNext').textContent = game.queue.length ? 'Continue' : 'Finish';
+    var eq = card.a + ' × ' + card.b + ' = ' + card.ans;
+    if (correct) msg('ok', 'Correct! ' + eq);
+    else msg('bad', (how === 'shown' ? 'The answer is ' : 'Not quite. ') + eq + '. You will try this one again.');
+  }
+  function endGame() {
+    flScreen('flDone');
+    var s = $('flStats'); s.innerHTML = '';
+    [['Cards', game.total], ['Right the first time', game.firstTry + ' of ' + game.total], ['Total tries', game.attempts]].forEach(function (r) {
+      var d = document.createElement('div'); d.append(r[0] + ': '); var b = document.createElement('b'); b.textContent = r[1]; d.appendChild(b); s.appendChild(d);
+    });
+  }
+
+  /* reading the written answer with the on-device reader */
+  function fInk() {
+    var pts = 0, minY = 1e9, maxY = -1e9;
+    fStrokes.forEach(function (st) { st.pts.forEach(function (p) { pts++; if (p[1] < minY) minY = p[1]; if (p[1] > maxY) maxY = p[1]; }); });
+    return { n: pts, h: Math.max(maxY - minY, 20) };
+  }
+  function readFlash(expected) {
+    var k = 1.5, c = document.createElement('canvas'); c.width = Math.round(LW * k); c.height = Math.round(LH * k);
+    var g = c.getContext('2d'), info = fInk(), lw = Math.min(26, Math.max(3.5, info.h * 0.11));
+    g.setTransform(k, 0, 0, k, 0, 0); g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = g.fillStyle = '#000'; g.lineWidth = lw;
+    fStrokes.forEach(function (st) {
+      if (st.pts.length === 1) { g.beginPath(); g.arc(st.pts[0][0], st.pts[0][1], lw / 2, 0, 6.2832); g.fill(); return; }
+      g.beginPath(); g.moveTo(st.pts[0][0], st.pts[0][1]);
+      for (var i = 1; i < st.pts.length; i++) g.lineTo(st.pts[i][0], st.pts[i][1]);
+      g.stroke();
+    });
+    var d = g.getImageData(0, 0, c.width, c.height).data, mask = new Uint8Array(c.width * c.height), i;
+    for (i = 0; i < mask.length; i++) mask[i] = d[i * 4 + 3] > 110 ? 1 : 0;
+    var cells = DigitRec.readCells(mask, c.width, c.height, { k: k, GL: 0, GT: 0, cw: LW, ch: LH, cols: 1, rows: 1, minY: 0 });
+    return DigitRec.judge(cells[0], expected);
+  }
+  $('flNext').onclick = function () {
+    if (!game) return;
+    if (fPhase === 'feedback') { if (game.queue.length) showCard(); else endGame(); return; }
+    var card = game.queue[0];
+    if (!fStrokes.length) { msg('unk', 'Write your answer first.'); fPad.className = 'fl-pad'; return; }
+    $('flNext').disabled = true;
+    setTimeout(function () {
+      var r = readFlash(card.ans);
+      $('flNext').disabled = false;
+      if (r.cls === 'ok') finishRound(true, card);
+      else if (r.cls === 'bad') finishRound(false, card);
+      else if (r.cls === 'blank') { msg('unk', 'Write your answer first.'); fPad.className = 'fl-pad'; }
+      else { msg('unk', 'I could not read that. Clear it and write the number again.'); $('flShow').hidden = false; }
+    }, 20);
+  };
+  $('flShow').onclick = function () { if (game && fPhase === 'answer') finishRound(false, game.queue[0], 'shown'); };
+  $('flQuit').onclick = function () { game = null; flScreen('flSetup'); renderSetup(); };
+  $('flAgain').onclick = startGame;
+  $('flChange').onclick = function () { game = null; flScreen('flSetup'); renderSetup(); };
+  $('flStart').onclick = function () { if (state.flash.tables.length) startGame(); };
+
+  /* drawing on the flash card pad */
+  function sizeFlash() {
+    var r = fPad.getBoundingClientRect(); if (!r.width) return;
+    fDpr = Math.min(window.devicePixelRatio || 1, 3); fScale = r.width / LW;
+    fcanvas.width = Math.round(r.width * fDpr); fcanvas.height = Math.round(r.height * fDpr);
+    fRedraw();
+  }
+  function fSeg(a, b) {
+    fctx.save(); fctx.setTransform(fScale * fDpr, 0, 0, fScale * fDpr, 0, 0);
+    fctx.lineCap = 'round'; fctx.lineJoin = 'round'; fctx.strokeStyle = '#1a1a1a'; fctx.lineWidth = 5 * (.55 + (a[2] + b[2]) / 2 * 1.1);
+    fctx.beginPath(); fctx.moveTo(a[0], a[1]); fctx.lineTo(b[0], b[1]); fctx.stroke(); fctx.restore();
+  }
+  function fDot(p) {
+    fctx.save(); fctx.setTransform(fScale * fDpr, 0, 0, fScale * fDpr, 0, 0);
+    fctx.fillStyle = '#1a1a1a'; fctx.beginPath(); fctx.arc(p[0], p[1], 2.8 * (.55 + p[2] * 1.1) / 1.1, 0, 6.2832); fctx.fill(); fctx.restore();
+  }
+  function fRedraw() {
+    fctx.clearRect(0, 0, fcanvas.width, fcanvas.height);
+    fStrokes.forEach(function (st) { if (st.pts.length === 1) fDot(st.pts[0]); for (var i = 1; i < st.pts.length; i++) fSeg(st.pts[i - 1], st.pts[i]); });
+    fPad.classList.toggle('inked', fStrokes.length > 0);
+  }
+  function fPt(e) {
+    var r = fcanvas.getBoundingClientRect();
+    return [(e.clientX - r.left) / fScale, (e.clientY - r.top) / fScale, e.pointerType === 'pen' ? (e.pressure || .5) : .5];
+  }
+  function updateFlUndo() { $('flUndo').disabled = !fStrokes.length; }
+  fcanvas.addEventListener('pointerdown', function (e) {
+    if (fPhase !== 'answer' || (e.pointerType === 'touch' && !state.finger) || e.button > 0) return;
+    e.preventDefault(); try { fcanvas.setPointerCapture(e.pointerId); } catch (x) {}
+    fDraw = { pts: [fPt(e)], id: e.pointerId }; fStrokes.push(fDraw); fPad.classList.add('inked'); fDot(fDraw.pts[0]);
+    if (fPad.classList.contains('unk')) { fPad.className = 'fl-pad inked'; $('flMsg').textContent = ''; $('flMsg').className = 'fl-msg'; $('flShow').hidden = true; }
+  });
+  fcanvas.addEventListener('pointermove', function (e) {
+    if (!fDraw || e.pointerId !== fDraw.id) return; e.preventDefault();
+    var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; if (!evs.length) evs = [e];
+    evs.forEach(function (ev) {
+      var p = fPt(ev), prev = fDraw.pts[fDraw.pts.length - 1];
+      if (Math.abs(p[0] - prev[0]) + Math.abs(p[1] - prev[1]) < .3) return;
+      fDraw.pts.push(p); fSeg(prev, p);
+    });
+  });
+  function fEnd(e) { if (!fDraw || (e && e.pointerId !== fDraw.id)) return; fDraw = null; updateFlUndo(); }
+  fcanvas.addEventListener('pointerup', fEnd); fcanvas.addEventListener('pointercancel', fEnd);
+  fcanvas.addEventListener('touchstart', function (e) { var t = e.touches[0]; if (t && (t.touchType === 'stylus' || state.finger)) e.preventDefault(); }, { passive: false });
+  fcanvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  $('flUndo').onclick = function () { if (fPhase !== 'answer') return; fStrokes.pop(); fRedraw(); updateFlUndo(); };
+  $('flClear').onclick = function () {
+    if (fPhase !== 'answer') return;
+    fStrokes = []; fRedraw(); updateFlUndo();
+    fPad.className = 'fl-pad'; $('flMsg').textContent = ''; $('flMsg').className = 'fl-msg'; $('flShow').hidden = true;
+  };
+  $('flFinger').onclick = function () {
+    state.finger = !state.finger; save('tt-state', state);
+    $('flFinger').setAttribute('aria-pressed', String(state.finger));
+    $('finger').setAttribute('aria-pressed', String(state.finger)); canvas.className = state.finger ? 'finger' : '';
+  };
+  window.addEventListener('resize', function () { if (flashActive) sizeFlash(); });
+
+  function leaveFlash() {
+    if (!flashActive) return;
+    flashActive = false; app.classList.remove('flash'); $('flash').hidden = true;
+  }
+  function goFlash() {
+    if (parentMode) setParent(false);
+    flashActive = true; app.classList.add('flash'); $('flash').hidden = false;
+    $('titleChip').textContent = 'Flash cards';
+    Array.prototype.forEach.call(navList.children, function (el) { el.setAttribute('aria-current', String(el.dataset.n === 'flash')); });
+    try { history.replaceState(null, '', '#flash'); } catch (e) {}
+    $('flFinger').setAttribute('aria-pressed', String(state.finger));
+    if (game) { flScreen(game.queue.length || fPhase === 'feedback' ? 'flPlay' : 'flDone'); sizeFlash(); }
+    else { flScreen('flSetup'); renderSetup(); }
+  }
+
   /* ---------- parent answers (code 0330) ---------- */
   var PIN = '0330', entered = '', pinModal = $('pinModal'), pinBox = $('pinBox');
   function drawDots() { Array.prototype.forEach.call($('dots').children, function (d, i) { d.className = i < entered.length ? 'on' : ''; }); }
@@ -599,7 +871,7 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
   if (window.claude && window.claude.use) {
     window.claude.use('sample').then(function (f) { sampleFn = f || null; }, function () {});
   }
-  var COLS = 10, ROWS = 5, GL = 56, GT = 62, GW = W - 112, GH = H - 118;
+  var COLS = 10, ROWS = 5, GL = 56, GT = 40, GW = W - 112, GH = 640;
   function sheetImage() {
     var k = 1.1, c = document.createElement('canvas');
     c.width = Math.round(W * k); c.height = Math.round(H * k);
@@ -645,7 +917,7 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
       setTimeout(function () {          // let the "Checking" label paint before the heavy work
         var d = g.getImageData(0, 0, c.width, c.height).data, mask = new Uint8Array(c.width * c.height), i;
         for (i = 0; i < mask.length; i++) mask[i] = d[i * 4 + 3] > 110 ? 1 : 0;
-        var cells = DigitRec.readCells(mask, c.width, c.height, { k: k, GL: GL, GT: GT, cw: GW / COLS, ch: GH / ROWS, cols: COLS, rows: ROWS, minY: 36 });
+        var cells = DigitRec.readCells(mask, c.width, c.height, { k: k, GL: GL, GT: GT, cw: GW / COLS, ch: GH / ROWS, cols: COLS, rows: ROWS, minY: 32 });
         resolve(cells.map(function (cl, j) { return DigitRec.judge(cl, probs[j] * n).cls; }));
       }, 30);
     });
@@ -706,18 +978,19 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
   window.addEventListener('orientationchange', function () { setTimeout(layout, 250); });
   function hashSheet() {
     if (location.hash === '#blank') return 0;
+    if (location.hash === '#flash') return 'flash';
     var m = /^#times-(\d+)$/.exec(location.hash); return m && +m[1] >= 1 && +m[1] <= COUNT ? +m[1] : null;
   }
-  window.addEventListener('hashchange', function () { var h = hashSheet(); if (h !== null) go(h); });
+  window.addEventListener('hashchange', function () { var h = hashSheet(); if (h === 'flash') goFlash(); else if (h !== null) go(h); });
 
   /* ---------- boot ---------- */
   buildNav(); refreshStatus(); syncSwatches();
   $('finger').setAttribute('aria-pressed', String(state.finger));
   canvas.className = state.finger ? 'finger' : '';
   var hs = hashSheet(), start = hs !== null ? hs : state.sheet;
-  if (!(start >= 0 && start <= COUNT)) start = 1;
+  if (start !== 'flash' && !(start >= 0 && start <= COUNT)) start = 1;
   setNav(!!state.navHidden);
-  go(start);
+  if (start === 'flash') { go(1); goFlash(); } else go(start);
 })();
 </script>
 
