@@ -100,15 +100,15 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 .thumb.sk b { font: 600 13px var(--font-num); color: var(--fg); letter-spacing: .02em; }
 .skip-view { flex: 1; min-height: 0; overflow-y: auto; display: flex; justify-content: center; padding: calc(env(safe-area-inset-top, 0px) + var(--tb-h, 58px) + 14px) 16px 24px; -webkit-overflow-scrolling: touch; }
 .app.skipmode .flash-view { display: none; }
-.sk-inner { width: min(860px, 100%); display: flex; flex-direction: column; }
+.sk-inner { width: min(900px, 100%); display: flex; flex-direction: column; }
 .sk-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .sk-top .title { font: 600 24px var(--font-title); margin-right: auto; }
 .sk-score { font: 800 15px var(--font-sheet); color: var(--muted); font-variant-numeric: tabular-nums; }
 .sk-score b { color: var(--fg); }
 .sk-scroll { overflow-x: auto; max-width: 100%; padding-bottom: 8px; -webkit-overflow-scrolling: touch; }
 .sk-wrap { position: relative; margin: 0 auto; }
-.sk-board { position: absolute; left: 0; top: 0; width: 1300px; height: 168px; transform-origin: 0 0; background: #fff; border-radius: 24px; box-shadow: 0 12px 34px rgba(27,31,59,.12); }
-.sk-grid { position: absolute; left: 14px; top: 14px; display: grid; grid-template-columns: repeat(10, 120px); grid-template-rows: 140px; gap: 8px; }
+.sk-board { position: absolute; left: 0; top: 0; width: 810px; height: 316px; transform-origin: 0 0; background: #fff; border-radius: 24px; box-shadow: 0 12px 34px rgba(27,31,59,.12); }
+.sk-grid { position: absolute; left: 14px; top: 14px; display: grid; grid-template-columns: repeat(5, 150px); grid-template-rows: repeat(2, 140px); gap: 8px; }
 .sk-cell { position: relative; box-sizing: border-box; border-radius: 18px; display: grid; place-items: center; font: 600 54px var(--font-num); font-variant-numeric: tabular-nums; }
 .sk-cell.given { background: #F0F4FF; border: 2px solid #C9D6FF; color: var(--fg); }
 .sk-cell.blank { background: #fff; border: 2px dashed #B8C8FF; }
@@ -117,7 +117,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 .sk-cell.unk { border: 2px solid var(--sun); background: #FFF8E6; }
 .sk-cell .mark { left: 8px; top: 8px; }
 .sk-cell .sk-ans { position: absolute; right: 12px; bottom: 8px; font: 600 24px var(--font-num); color: #CC4252; }
-#skCanvas { position: absolute; left: 0; top: 0; width: 1300px; height: 168px; touch-action: pan-x pan-y pinch-zoom; border-radius: 24px; }
+#skCanvas { position: absolute; left: 0; top: 0; width: 810px; height: 316px; touch-action: pan-x pan-y pinch-zoom; border-radius: 24px; }
 #skCanvas.finger { touch-action: none; }
 #skCanvas.locked { pointer-events: none; }
 .app.flashmode .ws-only { display: none; }
@@ -462,7 +462,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
       <div class="sk-inner">
         <div class="fl-screen" id="skSetup">
           <h2>Skip counting</h2>
-          <p>Pick a number to count by. The line goes from ×1 up to ×10, and about a third of the numbers are filled in. Write the missing ones, then check your answers.</p>
+          <p>Pick a number to count by. The count goes from ×1 up to ×10 on two lines, and about a third of the numbers are filled in. Write the missing ones, then check your answers.</p>
           <div class="fl-label" id="skNumLabel">Count by</div>
           <div class="chips" id="skNums" role="group" aria-labelledby="skNumLabel"></div>
           <button class="primary" id="skStart">Start</button>
@@ -1250,7 +1250,7 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
 
   /* ---------- skip counting game ---------- */
   var skipActive = false;
-  var SK = { W: 1300, H: 168, COLS: 10, ROWS: 1, P: 14, G: 8, TERMS: 10 };     // one line: n x 1 up to n x 10
+  var SK = { W: 810, H: 316, COLS: 5, ROWS: 2, P: 14, G: 8, TERMS: 10 };     // two lines of five: n x 1 up to n x 10
   SK.GIVEN = Math.floor(SK.TERMS * 0.35);                                  // 3 of 10: no more than 35% are filled in
   SK.cw = (SK.W - 2 * SK.P - (SK.COLS - 1) * SK.G) / SK.COLS; SK.ch = (SK.H - 2 * SK.P - (SK.ROWS - 1) * SK.G) / SK.ROWS;
   if (!state.skip) state.skip = { n: 0 };
@@ -1303,7 +1303,7 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
   function sizeSkip() {
     var inner = $('skip').querySelector('.sk-inner'); if (!inner.clientWidth) return;
     var availW = inner.clientWidth, availH = 1e6;
-    skScale = Math.max(0.55, Math.min(availW / SK.W, availH / SK.H, 1.25));      // on narrow screens the line scrolls sideways instead of shrinking
+    skScale = Math.max(0.66, Math.min(availW / SK.W, availH / SK.H, 1.25));      // on narrow screens the line scrolls sideways instead of shrinking
     skDpr = Math.min(window.devicePixelRatio || 1, 3);
     $('skWrap').style.width = Math.round(SK.W * skScale) + 'px'; $('skWrap').style.height = Math.round(SK.H * skScale) + 'px';
     $('skBoard').style.transform = 'scale(' + skScale + ')';
