@@ -335,6 +335,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 .mark { background: var(--muted); font-family: var(--font-sheet); }
 .mark.ok { background: var(--ok); } .mark.bad { background: var(--bad); } .mark.blank { background: #8D93B0; } .mark.unk { background: #E0A100; color: #1B1F3B; }
 .app.chartmode .toolbar .ws-only, .app.chartmode .title-chip { display: none; }
+.app.chartmode #ink { display: none; }
 </style>
 
 </head>
@@ -749,7 +750,7 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
   function sheetName(n) { return n === 0 ? 'Blank' : n === MIXED ? 'Mixed practice' : n === CHART ? 'Times tables' : '× ' + n; }
   function sheetNote(n, has) {
     if (n === 0) return has ? 'Has writing' : 'Free writing';
-    if (n === CHART) return has ? 'Has writing' : 'Reference';
+    if (n === CHART) return 'Reference';
     if (n === MIXED) return has ? 'In progress' : 'All tables 1 to 10';
     return has ? 'In progress' : 'Not started';
   }
@@ -879,7 +880,7 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
   function allowed(e) { return e.pointerType !== 'touch' || state.finger; }
 
   canvas.addEventListener('pointerdown', function (e) {
-    if (!allowed(e) || e.button > 0) return;
+    if (current === CHART || !allowed(e) || e.button > 0) return;      // the Times tables chart is look-only
     e.preventDefault();
     try { canvas.setPointerCapture(e.pointerId); } catch (x) {}
     // Apple Pencil double-tap / barrel eraser button support
@@ -1404,6 +1405,7 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
   window.addEventListener('hashchange', function () { var h = hashSheet(); if (h === 'flash') goFlash(); else if (h !== null) go(h); });
 
   /* ---------- boot ---------- */
+  if (ink[CHART]) { delete ink[CHART]; save('tt-ink', ink); }          // nothing is written on the chart any more
   buildNav(); refreshStatus(); syncSwatches();
   $('finger').setAttribute('aria-pressed', String(state.finger));
   canvas.className = state.finger ? 'finger' : '';
