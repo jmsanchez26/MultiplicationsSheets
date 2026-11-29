@@ -334,6 +334,18 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 .prob .ans { margin-top: 10px; font: 400 26px var(--font-title); color: rgba(75, 82, 120, .42); }
 .mark { background: var(--muted); font-family: var(--font-sheet); }
 .mark.ok { background: var(--ok); } .mark.bad { background: var(--bad); } .mark.blank { background: #8D93B0; } .mark.unk { background: #E0A100; color: #1B1F3B; }
+.toast { position: fixed; z-index: 30; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); max-width: min(520px, calc(100% - 32px)); background: var(--fg); color: #fff; padding: 12px 20px; border-radius: 16px; font: 700 16px/1.35 var(--font-sheet); box-shadow: 0 12px 30px rgba(27,31,59,.3); text-align: center; }
+@page { size: A4 landscape; margin: 0; }
+@media print {
+  html, body { height: auto; overflow: visible; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .app { display: block; height: auto; padding: 0; }
+  .nav, .toolbar, .flash-view, .modal, .toast, #ink { display: none !important; }
+  .main { display: block; }
+  .scroller { display: block; overflow: visible; padding: 0; }
+  .stage { margin: 0; }
+  .paper-wrap { width: 1123px !important; height: 793px !important; box-shadow: none; border-radius: 0; overflow: hidden; }
+  .paper-wrap .sheet { transform: none !important; }
+}
 </style>
 
 </head>
@@ -390,10 +402,13 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
         <button class="btn icon warn" id="clear" aria-label="Clear this sheet" title="Clear this sheet"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span id="clearLabel">Clear</span></button>
       </div>
       <div class="group ws-only" role="group" aria-label="View">
+        <button class="btn icon" id="print" aria-label="Print this sheet" title="Print this sheet"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button>
         <button class="btn" id="fit" aria-label="Toggle fit page or fit width"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="fitLabel">Fit width</span></button>
         <button class="btn icon" id="finger" aria-pressed="false" aria-label="Finger draws" title="Finger draws: let a finger write as well as the Pencil"><svg viewBox="0 0 24 24"><path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1"/><path d="M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></button>
       </div>
     </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
     <div class="modal" id="timeModal" hidden>
       <div class="pin tu" role="alertdialog" aria-modal="true" aria-labelledby="tuTitle" aria-describedby="tuMsg">
@@ -1293,6 +1308,19 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
       .then(function () { checking = false; $('check').disabled = false; $('checkLabel').textContent = 'Check work'; });
   };
 
+  var printed = false, toastTimer = null;
+  window.addEventListener('beforeprint', function () { printed = true; });
+  function toast(msg) { var t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, 5000); }
+  var realTitle = document.title, titleTimer = null;
+  function restoreTitle() { clearTimeout(titleTimer); document.title = realTitle; }
+  window.addEventListener('afterprint', restoreTitle);
+  $('print').onclick = function () {
+    printed = false;
+    document.title = ' ';                       // no page name for the browser to print
+    titleTimer = setTimeout(restoreTitle, 60000);
+    try { window.print(); } catch (e) {}
+    setTimeout(function () { if (!printed) { restoreTitle(); toast('Printing is not available in this preview. Open the app at its own web address to print.'); } }, 700);
+  };
   $('fit').onclick = function () { state.fit = state.fit === 'page' ? 'width' : 'page'; save('tt-state', state); layout(); };
   $('finger').onclick = function () {
     state.finger = !state.finger; save('tt-state', state);
