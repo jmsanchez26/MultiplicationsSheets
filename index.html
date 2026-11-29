@@ -1337,7 +1337,7 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
     $('skCheck').hidden = false; $('skNew').hidden = true; $('skChange').hidden = true;
     ['skUndo', 'skClear', 'skFinger'].forEach(function (id) { $(id).hidden = false; });
     $('skFinger').setAttribute('aria-pressed', String(state.finger)); skc.className = state.finger ? 'finger' : '';
-    updateSkScore(); skRedraw(); updateSkUndo();
+    updateSkScore(); sizeSkip(); updateSkUndo();
   }
   function updateSkScore() {
     var s = $('skScore'); s.textContent = '';
@@ -1349,9 +1349,20 @@ if (typeof module !== 'undefined') module.exports = DigitRec;
   /* sizing: the board is drawn at 800 x 560 and scaled to fit */
   function sizeSkip() {
     var inner = $('skip').querySelector('.sk-inner'); if (!inner.clientWidth) return;
-    var availW = inner.clientWidth, availH = 1e6;
-    skScale = Math.max(0.66, Math.min(availW / SK.W, availH / SK.H, 1.25));      // on narrow screens the line scrolls sideways instead of shrinking
+    // The size depends only on the screen and its orientation, never on whether the menu is open, so the boxes look the same
+    // every time: portrait is sized for the full width, landscape for the width left beside the open menu.
+    var portrait = window.innerHeight > window.innerWidth;
+    var refW = window.innerWidth - 64 - (portrait ? 0 : 268);
+    skScale = Math.max(0.66, Math.min(refW / SK.W, 1.25));
+    if (!skStrokes.length && skPhase === 'play') {                         // before anything is written the boxes can grow to use the height
+      var availH = window.innerHeight - 32 - 72 - 250;
+      var fit = (availH / skScale - 2 * SK.P - (SK.ROWS - 1) * SK.G) / SK.ROWS;
+      var cellH = Math.max(120, Math.min(320, Math.floor(fit * (portrait ? 0.6 : 1))));         // portrait: 40% shorter than filling the screen
+      SK.ch = cellH; SK.H = 2 * SK.P + SK.ROWS * cellH + (SK.ROWS - 1) * SK.G;
+    }
     skDpr = Math.min(window.devicePixelRatio || 1, 3);
+    $('skGrid').style.gridTemplateRows = 'repeat(' + SK.ROWS + ', ' + SK.ch + 'px)';
+    $('skBoard').style.height = SK.H + 'px'; skc.style.height = SK.H + 'px';
     $('skWrap').style.width = Math.round(SK.W * skScale) + 'px'; $('skWrap').style.height = Math.round(SK.H * skScale) + 'px';
     $('skBoard').style.transform = 'scale(' + skScale + ')';
     skc.width = Math.round(SK.W * skScale * skDpr); skc.height = Math.round(SK.H * skScale * skDpr);
